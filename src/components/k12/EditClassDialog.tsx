@@ -91,13 +91,21 @@ const formSchema = z.object({
   description: z.string().optional(),
   previewUrl: z.string().optional(),
   downloadUrl: z.string().optional(),
-  doubtSolve: z.enum(['Teacher Inbox', 'TenTen']),
+  doubtSolve: z.enum(['None', 'Teacher Inbox', 'TenTen', 'Both']),
   classDiscussion: z.boolean(),
   status: z.enum(['Private', 'Public']),
   generateTranscription: z.boolean(),
   mappings: z.array(mappingSchema).min(1, 'At least one mapping is required'),
   startTime: z.string().optional(),
   endTime: z.string().optional(),
+}).refine(data => {
+  if (data.platform?.trim().toLowerCase() === 'facebook') {
+    return !!data.joiningUrl?.trim();
+  }
+  return true;
+}, {
+  message: "FB Group Link is required when Platform is Facebook",
+  path: ["joiningUrl"]
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -176,7 +184,7 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
       description: '',
       previewUrl: '',
       downloadUrl: '',
-      doubtSolve: 'Teacher Inbox',
+      doubtSolve: 'None',
       classDiscussion: true,
       status: 'Private',
       generateTranscription: false,
@@ -236,7 +244,7 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
         description: cls.description || cls.caption || '',
         previewUrl: cls.previewUrl || '',
         downloadUrl: cls.downloadUrl || '',
-        doubtSolve: cls.doubtSolve || 'Teacher Inbox',
+        doubtSolve: cls.doubtSolve || 'None',
         classDiscussion: cls.classDiscussion ?? true,
         status: cls.status || 'Private',
         generateTranscription: cls.generateTranscription ?? false,
@@ -537,6 +545,12 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                         >
                           <FormItem className="flex items-center space-x-3 space-y-0">
                             <FormControl>
+                              <RadioGroupItem value="None" />
+                            </FormControl>
+                            <FormLabel className="font-bold text-xs cursor-pointer">None</FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
                               <RadioGroupItem value="Teacher Inbox" />
                             </FormControl>
                             <FormLabel className="font-bold text-xs cursor-pointer">Teacher Inbox</FormLabel>
@@ -546,6 +560,12 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                               <RadioGroupItem value="TenTen" />
                             </FormControl>
                             <FormLabel className="font-bold text-xs cursor-pointer">TenTen</FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Both" />
+                            </FormControl>
+                            <FormLabel className="font-bold text-xs cursor-pointer">Both</FormLabel>
                           </FormItem>
                         </RadioGroup>
                       </FormControl>

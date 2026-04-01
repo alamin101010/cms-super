@@ -43,19 +43,19 @@ function getClassStatus(cls: ParsedClass): ClassStatus {
 // ═════════════════════════════════════════════════════════════════════════════
 export default function DashboardPage() {
   const [allQuestions] = useLocalStorage<Question[]>('allQuestions', []);
-  const [mcqExams]     = useLocalStorage<AnyExam[]>('examServiceMcq', []);
-  const [cqExams]      = useLocalStorage<AnyExam[]>('examServiceCq', []);
-  const { classes }    = useClassCreation();
+  const [mcqExams] = useLocalStorage<AnyExam[]>('examServiceMcq', []);
+  const [cqExams] = useLocalStorage<AnyExam[]>('examServiceCq', []);
+  const { classes } = useClassCreation();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);
 
   // ── Derived ────────────────────────────────────────────────────────────────
-  const mcqCount   = allQuestions.filter(q => q.type === 'mcq' || q.type === 'm1').length;
-  const cqCount    = allQuestions.filter(q => q.type === 'cq').length;
+  const mcqCount = allQuestions.filter(q => q.type === 'mcq' || q.type === 'm1').length;
+  const cqCount = allQuestions.filter(q => q.type === 'cq').length;
   const ieltsCount = allQuestions.filter(q => q.type?.startsWith('ielts')).length;
 
-  const todayClasses    = useMemo(() => classes.filter(c => getClassStatus(c) === 'today'), [classes]);
+  const todayClasses = useMemo(() => classes.filter(c => getClassStatus(c) === 'today'), [classes]);
   const upcomingClasses = useMemo(() =>
     classes
       .filter(c => getClassStatus(c) === 'upcoming')
@@ -73,7 +73,7 @@ export default function DashboardPage() {
   const now = new Date();
   const greeting =
     now.getHours() < 12 ? 'Good morning' :
-    now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
+      now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
 
   // ── Loading skeleton ───────────────────────────────────────────────────────
   if (!mounted) {
@@ -101,8 +101,8 @@ export default function DashboardPage() {
             {todayClasses.length > 0
               ? `You have ${todayClasses.length} class${todayClasses.length !== 1 ? 'es' : ''} scheduled today.`
               : upcomingClasses.length > 0
-              ? `Next class in ${format(parseClassDate(upcomingClasses[0].classDate)!, 'MMM d')} — ${upcomingClasses[0].title || upcomingClasses[0].subject}`
-              : 'No upcoming classes. Add a schedule in Class Creation.'}
+                ? `Next class in ${format(parseClassDate(upcomingClasses[0].classDate)!, 'MMM d')} — ${upcomingClasses[0].title || upcomingClasses[0].subject}`
+                : 'No upcoming classes. Add a schedule in Class Creation.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -113,7 +113,7 @@ export default function DashboardPage() {
           </Link>
           <Link href="/question-bank/bulk-upload">
             <Button className="rounded-xl font-bold gap-2 h-9 text-xs shadow-sm shadow-primary/20">
-              <Upload className="h-3.5 w-3.5" /> Upload Questions
+              <Upload className="h-3.5 w-3.5" /> Upload Question
             </Button>
           </Link>
         </div>
@@ -123,10 +123,10 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         {/* Class stats */}
         {[
-          { label: 'Today',    value: todayClasses.length,    color: 'text-emerald-600', dot: 'bg-emerald-500', pulse: true },
-          { label: 'Upcoming', value: upcomingClasses.length, color: 'text-sky-600',     dot: 'bg-sky-500',     pulse: false },
-          { label: 'Past',     value: pastClasses.length,     color: 'text-muted-foreground', dot: 'bg-muted-foreground/40', pulse: false },
-          { label: 'Classes',  value: classes.length,         color: 'text-primary',     dot: 'bg-primary',     pulse: false },
+          { label: 'Today', value: todayClasses.length, color: 'text-emerald-600', dot: 'bg-emerald-500', pulse: true },
+          { label: 'Upcoming', value: upcomingClasses.length, color: 'text-sky-600', dot: 'bg-sky-500', pulse: false },
+          { label: 'Past', value: pastClasses.length, color: 'text-muted-foreground', dot: 'bg-muted-foreground/40', pulse: false },
+          { label: 'Classes', value: classes.length, color: 'text-primary', dot: 'bg-primary', pulse: false },
         ].map(s => (
           <Card key={s.label} className="rounded-2xl border shadow-none col-span-1">
             <CardContent className="p-4 flex flex-col gap-1">
@@ -147,9 +147,9 @@ export default function DashboardPage() {
         </div>
         {/* Content stats */}
         {[
-          { label: 'Questions', value: allQuestions.length, color: 'text-blue-600',   dot: 'bg-blue-500' },
-          { label: 'MCQ Exams', value: mcqExams.length,     color: 'text-violet-600', dot: 'bg-violet-500' },
-          { label: 'CQ Exams',  value: cqExams.length,      color: 'text-amber-600',  dot: 'bg-amber-500' },
+          { label: 'Questions', value: allQuestions.length, color: 'text-blue-600', dot: 'bg-blue-500' },
+          { label: 'MCQ Exams', value: mcqExams.length, color: 'text-violet-600', dot: 'bg-violet-500' },
+          { label: 'CQ Exams', value: cqExams.length, color: 'text-amber-600', dot: 'bg-amber-500' },
         ].map(s => (
           <Card key={s.label} className="rounded-2xl border shadow-none col-span-1">
             <CardContent className="p-4 flex flex-col gap-1">
@@ -172,7 +172,7 @@ export default function DashboardPage() {
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
             </span>
             <Sunrise className="h-4 w-4 text-emerald-600" />
-            <span className="text-sm font-black uppercase tracking-widest">Today's Live</span>
+            <span className="text-sm font-black uppercase tracking-widest">Today Live</span>
           </div>
           <Link href="/class-creation">
             <Button variant="ghost" size="sm" className="text-[10px] font-black uppercase tracking-widest gap-1 h-7 text-muted-foreground hover:text-foreground">
@@ -319,9 +319,9 @@ export default function DashboardPage() {
               <CardContent className="px-5 py-4 space-y-3">
                 {/* Progress bars */}
                 {[
-                  { label: 'MCQ',   count: mcqCount,   total: allQuestions.length, color: 'bg-blue-500',   text: 'text-blue-600' },
-                  { label: 'CQ',    count: cqCount,    total: allQuestions.length, color: 'bg-violet-500', text: 'text-violet-600' },
-                  { label: 'IELTS', count: ieltsCount, total: allQuestions.length, color: 'bg-amber-500',  text: 'text-amber-600' },
+                  { label: 'MCQ', count: mcqCount, total: allQuestions.length, color: 'bg-blue-500', text: 'text-blue-600' },
+                  { label: 'CQ', count: cqCount, total: allQuestions.length, color: 'bg-violet-500', text: 'text-violet-600' },
+                  { label: 'IELTS', count: ieltsCount, total: allQuestions.length, color: 'bg-amber-500', text: 'text-amber-600' },
                 ].map(row => (
                   <div key={row.label} className="space-y-1">
                     <div className="flex justify-between items-center">

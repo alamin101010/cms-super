@@ -90,7 +90,33 @@ export function parseClassData(rawText: string): ParsedClass[] {
     const date = getField(row, ['Class Date', 'ClassDate', 'class_date', 'Date']);
     const course = getField(row, ['Course', 'course']);
     const subject = getField(row, ['Subject', 'subject']);
-    const joiningUrl = getField(row, ['Joining URL', 'JoiningURL', 'joining_url', 'Join URL', 'Join Link']);
+    const joiningUrl = getField(row, ['Facebook Group Joining Link', 'Joining URL', 'JoiningURL', 'joining_url', 'Join URL', 'Join Link']);
+    const title = getField(row, ['Title (Facebook / YT)/ OB Start Pin Comment', 'Title (Facebook / YT)', 'Title', 'title', 'Topic', 'topic']);
+    const caption = getField(row, ['Caption (Facebook)/ OB End Pin Comment', 'Caption (Facebook)', 'Caption', 'caption']);
+    const description = getField(row, ['Description', 'description']);
+    const lectureSheet = getField(row, ['Lecture Sheet', 'lecture_sheet', 'LectureSheet']);
+
+    const rawClassDiscussion = getField(row, ['Class Discussion']);
+    const classDiscussion = rawClassDiscussion === '1' || rawClassDiscussion.toLowerCase() === 'no' ? false : true;
+
+    const teacher2 = getField(row, ['Teacher 2 / Doubt Solver 1', 'Teacher 2/Doubt Solver 1', 'Teacher 2', 'Teacher2']);
+
+    const rawDoubtSolve = getField(row, ['Doubt Solve']);
+    let doubtSolve: 'None' | 'Teacher Inbox' | 'TenTen' | 'Both' = 'None';
+    if (rawDoubtSolve === '0' || rawDoubtSolve.toLowerCase() === 'yes') {
+      doubtSolve = teacher2 ? 'Teacher Inbox' : 'TenTen';
+    } else if (rawDoubtSolve && rawDoubtSolve.toLowerCase() === 'both') {
+      doubtSolve = 'Both';
+    } else {
+      doubtSolve = 'None';
+    }
+    const rawStatus = getField(row, ['Class Status']);
+    const status: 'Private' | 'Public' = rawStatus === '1' ? 'Private' : 'Public';
+
+    const rawVideoTranscription = getField(row, ['Video Transcription']);
+    const generateTranscription = rawVideoTranscription === '1' || rawVideoTranscription.toLowerCase() === 'no' ? false : true;
+
+    const classType = getField(row, ['Class Type']) || 'Live';
 
     // Build one mapping per program so multi-directional classes show all programs in edit
     const mappings = programList.length > 0
@@ -118,23 +144,24 @@ export function parseClassData(rawText: string): ParsedClass[] {
       chapter:          getField(row, ['Chapter', 'chapter']),
       topic:            getField(row, ['Topic', 'topic']),
       teacher1:         getField(row, ['Teacher 1', 'Teacher1', 'teacher_1']),
-      teacher2:         getField(row, ['Teacher 2/Doubt Solver 1', 'Teacher 2', 'Teacher2']),
-      teacher3:         getField(row, ['Teacher 3/Doubt Solver 2', 'Teacher 3', 'Teacher3']),
+      teacher2:         teacher2,
+      teacher3:         getField(row, ['Teacher 3 / Doubt Solver 2 / Multiple Teacher', 'Teacher 3/Doubt Solver 2', 'Teacher 3', 'Teacher3']),
       platform:         getField(row, ['Platform', 'platform']),
-      title:            getField(row, ['Title', 'title', 'Topic', 'topic']),
-      caption:          getField(row, ['Caption', 'caption']),
+      title,
+      caption,
+      description,
       contentDeveloper: getField(row, ['Content Developer', 'ContentDeveloper', 'content_developer']),
       remarks:          getField(row, ['Remarks', 'remarks', 'Notes']),
       joiningUrl:       joiningUrl || undefined,
+      downloadUrl:      lectureSheet || undefined,
       isMultiDirectional: programList.length > 1,
       createdAt:        new Date().toISOString(),
 
-      // Defaults for edit panel
-      classType: 'Live',
-      doubtSolve: 'Teacher Inbox',
-      classDiscussion: true,
-      status: 'Private',
-      generateTranscription: false,
+      classType,
+      doubtSolve,
+      classDiscussion,
+      status,
+      generateTranscription,
       mappings,
     });
   });

@@ -122,6 +122,17 @@ export default function ClassCreationPage() {
       toast({ variant: 'destructive', title: 'No data found', description: 'Make sure you included the header row and the data is tab- or comma-separated.' });
       return;
     }
+
+    const invalidClasses = result.filter(c => c.platform?.toLowerCase() === 'facebook' && !c.joiningUrl?.trim());
+    if (invalidClasses.length > 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Validation Error',
+        description: `${invalidClasses.length} class(es) have Facebook as Platform but are missing the Joining URL.`
+      });
+      // We do NOT return here, so it continues to preview table.
+    }
+
     setParsed(result);
     setCreateStage('preview');
     toast({
@@ -131,6 +142,16 @@ export default function ClassCreationPage() {
   };
 
   const handleSave = () => {
+    const invalidClasses = parsed.filter(c => c.platform?.toLowerCase() === 'facebook' && !c.joiningUrl?.trim());
+    if (invalidClasses.length > 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Cannot Save: Validation Error',
+        description: `Please fix the ${invalidClasses.length} class(es) missing Joining URL before saving.`
+      });
+      return;
+    }
+
     addClasses(parsed);
     toast({ title: `${parsed.length} class${parsed.length !== 1 ? 'es' : ''} saved` });
     setParsed([]);
@@ -250,7 +271,7 @@ export default function ClassCreationPage() {
                   <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Paste Excel Data</span>
                 </div>
                 <Textarea
-                  placeholder={`Paste your Excel data here (including the header row)...\n\nExample:\nClass Code\tMonth\tClass Date\tStart Time\tClass Time\tProgram\tCourse\tSubject\tChapter\tTopic\tTeacher 1\t...`}
+                  placeholder={`Paste your Excel data here (including the header row)...\n\nExample:\nClass Code\tMonth\tClass Date\tStart Time\tClass Time\tProgram\tCourse\tSubject\tChapter\tTopic\tDescription\tTeacher 1\t...`}
                   className="h-80 font-mono text-xs bg-muted/5 rounded-2xl border-muted-foreground/20 focus-visible:ring-primary/20 resize-none leading-relaxed"
                   value={rawText}
                   onChange={e => setRawText(e.target.value)}
@@ -313,7 +334,7 @@ export default function ClassCreationPage() {
                   </CardHeader>
                   <CardContent className="px-5 pb-4">
                     <div className="flex flex-wrap gap-1.5">
-                      {['Class Code','Month','Class Date','Start Time','Class Time','Program','Course','Subject','Chapter','Topic','Teacher 1','Teacher 2/DS 1','Teacher 3/DS 2','Platform','Title','Caption','Content Developer','Remarks','Joining URL'].map(col => (
+                      {['Class Code','Month','Class Date','Start Time','Class Time','Program','Course','Subject','Chapter','Topic','Description','Teacher 1','Teacher 2 / DS 1','Teacher 3 / DS 2','Platform','FB Group Link','Class Type','Title','Caption','Content Developer','Doubt Solve','Class Discussion','Class Status','Video Transcription','Lecture Sheet'].map(col => (
                         <Badge key={col} variant="secondary" className="text-[9px] font-bold py-0 px-1.5 rounded-md">{col}</Badge>
                       ))}
                     </div>
@@ -373,21 +394,27 @@ export default function ClassCreationPage() {
               <Card className="rounded-2xl border shadow-sm overflow-hidden">
                 <CardHeader className="bg-muted/5 border-b py-4">
                   <CardTitle className="text-sm font-bold uppercase tracking-tight">Parsed Classes</CardTitle>
-                  <CardDescription className="text-xs">All {parsed.length} classes ready to be saved.</CardDescription>
+                  <CardDescription className="text-xs">
+                    {parsed.filter(c => c.platform?.toLowerCase() === 'facebook' && !c.joiningUrl?.trim()).length > 0
+                      ? <span className="text-rose-500 font-bold">Please fix errors (highlighted in red) before saving. Fix them by editing the inputs and re-parsing.</span>
+                      : `All ${parsed.length} classes ready to be saved.`}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                   <ScrollArea className="h-[420px]">
                     <Table>
                       <TableHeader className="sticky top-0 bg-background/95 backdrop-blur z-10 border-b">
                         <TableRow className="hover:bg-transparent">
-                          {['Code','Programs','Course / Subject','Chapter / Topic','Date','Teachers','Platform'].map(h => (
+                          {['Code','Programs','Course / Subject','Chapter / Topic','Date','Teachers','Platform','Config'].map(h => (
                             <TableHead key={h} className="text-[10px] font-black uppercase tracking-widest">{h}</TableHead>
                           ))}
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {parsed.map(cls => (
-                          <TableRow key={cls.id} className={cls.isMultiDirectional ? 'bg-violet-500/[0.03] hover:bg-violet-500/[0.06]' : 'hover:bg-muted/5'}>
+                        {parsed.map(cls => {
+                          const isInvalid = cls.platform?.toLowerCase() === 'facebook' && !cls.joiningUrl?.trim();
+                          return (
+                          <TableRow key={cls.id} className={isInvalid ? 'bg-rose-500/10 hover:bg-rose-500/20' : (cls.isMultiDirectional ? 'bg-violet-500/[0.03] hover:bg-violet-500/[0.06]' : 'hover:bg-muted/5')}>
                             <TableCell className="py-3">
                               <p className="font-black text-xs">{cls.classCode || '—'}</p>
                               {cls.isMultiDirectional && (
@@ -423,8 +450,22 @@ export default function ClassCreationPage() {
                             <TableCell className="py-3">
                               <Badge variant="secondary" className="text-[9px] font-bold py-0 px-1.5">{cls.platform || '—'}</Badge>
                             </TableCell>
+                            <TableCell className="py-3">
+                              <div className="flex flex-col gap-1 max-w-[130px]">
+                                <Badge variant="outline" className="text-[8px] px-1 py-0 font-bold bg-background shadow-xs w-fit">{cls.classType || 'Live'}</Badge>
+                                <div className="flex flex-wrap gap-1">
+                                  {cls.status === 'Public' ? <Badge className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20 text-[8px] px-1 py-0">Public</Badge> : <Badge className="bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border-rose-500/20 text-[8px] px-1 py-0">Private</Badge>}
+                                  {['TenTen', 'Both'].includes(cls.doubtSolve || '') && <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 text-[8px] px-1 py-0 hover:bg-orange-500/20">TenTen</Badge>}
+                                  {['Teacher Inbox', 'Both'].includes(cls.doubtSolve || '') && <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-[8px] px-1 py-0 hover:bg-amber-500/20">T. Inbox</Badge>}
+                                  {cls.classDiscussion && <Badge className="bg-sky-500/10 text-sky-600 border-sky-500/20 text-[8px] px-1 py-0 hover:bg-sky-500/20">Discussion</Badge>}
+                                  {cls.generateTranscription && <Badge className="bg-indigo-500/10 text-indigo-600 border-indigo-500/20 text-[8px] px-1 py-0 hover:bg-indigo-500/20">Transcript</Badge>}
+                                  {cls.downloadUrl && <Badge className="bg-violet-500/10 text-violet-600 border-violet-500/20 text-[8px] px-1 py-0 hover:bg-violet-500/20 max-w-full truncate" title={cls.downloadUrl}>Sheet</Badge>}
+                                  {isInvalid && <Badge className="bg-rose-500 text-white border-rose-600 text-[8px] px-1 py-0 shadow-sm animate-pulse">MISSING URL</Badge>}
+                                </div>
+                              </div>
+                            </TableCell>
                           </TableRow>
-                        ))}
+                        )})}
                       </TableBody>
                     </Table>
                   </ScrollArea>

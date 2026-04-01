@@ -10,15 +10,21 @@ export interface RawClassRow {
   'Subject'?: string;
   'Chapter'?: string;
   'Topic'?: string;
+  'Description'?: string;
   'Teacher 1'?: string;
-  'Teacher 2/Doubt Solver 1'?: string;
-  'Teacher 3/Doubt Solver 2'?: string;
+  'Teacher 2 / Doubt Solver 1'?: string;
+  'Teacher 3 / Doubt Solver 2 / Multiple Teacher'?: string;
   'Platform'?: string;
-  'Title'?: string;
-  'Caption'?: string;
+  'Facebook Group Joining Link'?: string;
+  'Class Type'?: string;
+  'Title (Facebook / YT)/ OB Start Pin Comment'?: string;
+  'Caption (Facebook)/ OB End Pin Comment'?: string;
   'Content Developer'?: string;
-  'Remarks'?: string;
-  'Joining URL'?: string;
+  'Doubt Solve'?: string;
+  'Class Discussion'?: string;
+  'Class Status'?: string;
+  'Video Transcription'?: string;
+  'Lecture Sheet'?: string;
   [key: string]: string | undefined;
 }
 
@@ -53,7 +59,7 @@ export interface ParsedClass {
   description?: string;
   previewUrl?: string;
   downloadUrl?: string;
-  doubtSolve?: 'Teacher Inbox' | 'TenTen';
+  doubtSolve?: 'None' | 'Teacher Inbox' | 'TenTen' | 'Both';
   classDiscussion?: boolean;
   status?: 'Private' | 'Public';
   generateTranscription?: boolean;
