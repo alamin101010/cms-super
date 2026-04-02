@@ -30,7 +30,7 @@ export function parseClassData(rawText: string): ParsedClass[] {
     header: true,
     delimiter,
     skipEmptyLines: true,
-    transformHeader: (h: string) => h.trim(),
+    transformHeader: (h: string) => h.trim().replace(/<br>/g, ' '),
     transform: (v: string) => v.trim(),
   });
 
@@ -97,24 +97,38 @@ export function parseClassData(rawText: string): ParsedClass[] {
     const lectureSheet = getField(row, ['Lecture Sheet', 'lecture_sheet', 'LectureSheet']);
 
     const rawClassDiscussion = getField(row, ['Class Discussion']);
-    const classDiscussion = rawClassDiscussion === '1' || rawClassDiscussion.toLowerCase() === 'no' ? false : true;
+    const classDiscussion = rawClassDiscussion === '1' || rawClassDiscussion.toLowerCase() === 'yes' || rawClassDiscussion.toLowerCase() === 'true';
 
+    const teacher1 = getField(row, ['Teacher 1', 'Teacher1', 'teacher_1']);
     const teacher2 = getField(row, ['Teacher 2 / Doubt Solver 1', 'Teacher 2/Doubt Solver 1', 'Teacher 2', 'Teacher2']);
+    const teacher3 = getField(row, ['Teacher 3 / Doubt Solver 2 / Multiple Teacher', 'Teacher 3/Doubt Solver 2', 'Teacher 3', 'Teacher3']);
 
-    const rawDoubtSolve = getField(row, ['Doubt Solve']);
+    const rawTeacherInbox = getField(row, ['Teacher Inbox']);
+    const isTeacherInboxOn = rawTeacherInbox === '1' || rawTeacherInbox.toLowerCase() === 'true';
+
+    const rawTenTen = getField(row, ['TenTen']);
+    const isTenTenOn = rawTenTen === '1' || rawTenTen.toLowerCase() === 'true';
+
     let doubtSolve: 'None' | 'Teacher Inbox' | 'TenTen' | 'Both' = 'None';
-    if (rawDoubtSolve === '0' || rawDoubtSolve.toLowerCase() === 'yes') {
-      doubtSolve = teacher2 ? 'Teacher Inbox' : 'TenTen';
-    } else if (rawDoubtSolve && rawDoubtSolve.toLowerCase() === 'both') {
-      doubtSolve = 'Both';
-    } else {
-      doubtSolve = 'None';
+    let doubtSolvingTeacher = '';
+
+    if (isTeacherInboxOn && isTenTenOn) {
+        doubtSolve = 'Both';
+        doubtSolvingTeacher = teacher2;
+    } else if (isTeacherInboxOn) {
+        doubtSolve = 'Teacher Inbox';
+        doubtSolvingTeacher = teacher2;
+    } else if (isTenTenOn) {
+        doubtSolve = 'TenTen';
     }
+    
+    const teachers = [teacher1, teacher2, teacher3].filter(Boolean);
+
     const rawStatus = getField(row, ['Class Status']);
-    const status: 'Private' | 'Public' = rawStatus === '1' ? 'Private' : 'Public';
+    const status: 'Private' | 'Public' = rawStatus === '1' || rawStatus.toLowerCase() === 'private' ? 'Private' : 'Public';
 
     const rawVideoTranscription = getField(row, ['Video Transcription']);
-    const generateTranscription = rawVideoTranscription === '1' || rawVideoTranscription.toLowerCase() === 'no' ? false : true;
+    const generateTranscription = rawVideoTranscription === '1' || rawVideoTranscription.toLowerCase() === 'yes' || rawVideoTranscription.toLowerCase() === 'true';
 
     const classType = getField(row, ['Class Type']) || 'Live';
 
@@ -143,9 +157,11 @@ export function parseClassData(rawText: string): ParsedClass[] {
       subject,
       chapter:          getField(row, ['Chapter', 'chapter']),
       topic:            getField(row, ['Topic', 'topic']),
-      teacher1:         getField(row, ['Teacher 1', 'Teacher1', 'teacher_1']),
-      teacher2:         teacher2,
-      teacher3:         getField(row, ['Teacher 3 / Doubt Solver 2 / Multiple Teacher', 'Teacher 3/Doubt Solver 2', 'Teacher 3', 'Teacher3']),
+      teachers:         teachers,
+      teacher1,
+      teacher2,
+      teacher3,
+      doubtSolvingTeacher,
       platform:         getField(row, ['Platform', 'platform']),
       title,
       caption,

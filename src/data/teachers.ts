@@ -1,0 +1,21 @@
+
+export const TEACHERS = [
+  { id: '1', name: 'MD. Kaif' },
+  { id: '2', name: 'Asadur Rahman Turzo' },
+  { id: '3', name: 'Parvez Gazi' },
+  { id: '4', name: 'Md. Arif Hasan' },
+  { id: '5', name: 'Ankon Saha' },
+  { id: '6', name: 'Sabbir Ahmed Rifat' },
+  { id: '7', name: 'Fardin Ihasan' },
+  { id: '8', name: 'Md. Aman Islam Siam' },
+  { id: '9', name: 'Sayeda Taskeya Jannat' },
+  { id: '10', name: 'Md. Arif Hasan' },
+  { id: '11', name: 'Abu Mohammed Shifat Shahnewaz Bin Azam' },
+  { id: '12', name: 'Bushra Benthe Bashir' },
+  { id: '13', name: 'Fariha Karim Dola' },
+  { id: '14', name: 'SHAHAMAT HAQUE RAFAT' },
+  { id: '15', name: 'Sadia Tasnim' },
+  { id: '16', name: 'Jannatun Naim Mim' },
+  { id: '17', name: 'Kazi Zannatul Ferdous' },
+  { id: '18', name: 'Jannatul Fardous Ishra' },
+];

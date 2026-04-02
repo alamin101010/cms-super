@@ -48,6 +48,7 @@ export interface ParsedClass {
   platform: string;
   title: string;
   caption: string;
+  description: string;
   contentDeveloper: string;
   remarks: string;
   joiningUrl?: string;
@@ -56,10 +57,9 @@ export interface ParsedClass {
 
   // Extended editing fields
   classType?: string;
-  description?: string;
   previewUrl?: string;
   downloadUrl?: string;
-  doubtSolve?: 'None' | 'Teacher Inbox' | 'TenTen' | 'Both';
+  doubtSolve?: 'None' | 'Teacher Inbox' | 'TenTen';
   classDiscussion?: boolean;
   status?: 'Private' | 'Public';
   generateTranscription?: boolean;

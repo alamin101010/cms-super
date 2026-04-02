@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -17,6 +18,7 @@ import {
   ChevronsUpDown,
   Check,
   Monitor,
+  User,
 } from 'lucide-react';
 
 import {
@@ -59,8 +61,8 @@ import {
 import { cn } from '@/lib/utils';
 import type { ParsedClass } from '@/types/class-creation';
 import { PROGRAM_OPTIONS, CLASS_OPTIONS } from '@/data/programs';
+import { TEACHERS } from '@/data/teachers';
 
-// ── Zod schema ────────────────────────────────────────────────────────────────
 const mappingSchema = z.object({
   type: z.string().min(1, 'Required'),
   program: z.string().min(1, 'Required'),
@@ -98,6 +100,9 @@ const formSchema = z.object({
   mappings: z.array(mappingSchema).min(1, 'At least one mapping is required'),
   startTime: z.string().optional(),
   endTime: z.string().optional(),
+  teacher1: z.string().optional(),
+  teacher2: z.string().optional(),
+  doubtSolvingTeacher: z.string().optional(),
 }).refine(data => {
   if (data.platform?.trim().toLowerCase() === 'facebook') {
     return !!data.joiningUrl?.trim();
@@ -106,18 +111,25 @@ const formSchema = z.object({
 }, {
   message: "FB Group Link is required when Platform is Facebook",
   path: ["joiningUrl"]
+}).refine(data => {
+    if (data.doubtSolve === 'Teacher Inbox' || data.doubtSolve === 'Both') {
+        return !!data.doubtSolvingTeacher;
+    }
+    return true;
+}, {
+    message: "A teacher must be selected for this option.",
+    path: ["doubtSolvingTeacher"],
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 interface EditClassDialogProps {
-  cls: ParsedClass | null;
+  cls: (ParsedClass & { teacher1?: string, teacher2?: string, doubtSolvingTeacher?: string }) | null;
   isOpen: boolean;
   onClose: () => void;
-  onUpdate: (updatedClass: ParsedClass) => void;
+  onUpdate: (updatedClass: ParsedClass & { teacher1?: string, teacher2?: string, doubtSolvingTeacher?: string }) => void;
 }
 
-// ── Program combobox ──────────────────────────────────────────────────────────
 function ProgramCombobox({
   value,
   onChange,
@@ -170,7 +182,116 @@ function ProgramCombobox({
   );
 }
 
-// ── Main dialog ───────────────────────────────────────────────────────────────
+function TeacherCombobox({ 
+  value, 
+  onChange, 
+  label
+}: { 
+  value: string; 
+  onChange: (teacher: string) => void;
+  label: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const selectedTeacherName = TEACHERS.find(t => t.name === value)?.name;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="h-12 w-full justify-between rounded-xl bg-muted/20 border-muted-foreground/10 font-normal text-sm truncate"
+        >
+          <span className="truncate text-left">
+            {selectedTeacherName || `Select ${label}...`}
+          </span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[360px] p-0 rounded-2xl" align="start">
+        <Command>
+          <CommandInput placeholder="Search teachers..." className="h-10" />
+          <CommandList>
+            <CommandEmpty>No teacher found.</CommandEmpty>
+            <CommandGroup className="max-h-64 overflow-y-auto">
+              {TEACHERS.map((teacher) => (
+                <CommandItem
+                  key={teacher.id}
+                  value={teacher.name}
+                  onSelect={() => {
+                    onChange(teacher.name === value ? '' : teacher.name);
+                    setOpen(false);
+                  }}
+                  className="text-xs"
+                >
+                  <Check
+                    className={cn('mr-2 h-4 w-4 shrink-0', value === teacher.name ? 'opacity-100' : 'opacity-0')}
+                  />
+                  {teacher.name}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function DoubtTeacherCombobox({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const selectedTeacherName = TEACHERS.find(t => t.name === value)?.name;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="h-10 w-full justify-between rounded-xl bg-muted/20 border-muted-foreground/10 font-normal text-sm truncate"
+        >
+          <span className="truncate text-left">{selectedTeacherName || 'Select teacher...'}</span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[300px] p-0 rounded-2xl" align="start">
+        <Command>
+          <CommandInput placeholder="Search teachers..." className="h-10" />
+          <CommandList>
+            <CommandEmpty>No teacher found.</CommandEmpty>
+            <CommandGroup className="max-h-64 overflow-y-auto">
+              {TEACHERS.map((teacher) => (
+                <CommandItem
+                  key={teacher.id}
+                  value={teacher.name}
+                  onSelect={() => {
+                    onChange(teacher.name === value ? '' : teacher.name);
+                    setOpen(false);
+                  }}
+                  className="text-xs"
+                >
+                  <Check
+                    className={cn('mr-2 h-4 w-4 shrink-0', value === teacher.name ? 'opacity-100' : 'opacity-0')}
+                  />
+                  {teacher.name}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDialogProps) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -191,6 +312,9 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
       mappings: [{ type: 'k12', program: '', course: '', subject: '', class: '' }],
       startTime: '',
       endTime: '',
+      teacher1: '',
+      teacher2: '',
+      doubtSolvingTeacher: '',
     },
   });
 
@@ -199,12 +323,12 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
     name: 'mappings',
   });
 
-  // Watch platform to show/hide Joining URL
   const watchedPlatform = form.watch('platform');
+  const watchedDoubtSolve = form.watch('doubtSolve');
+  const watchedGenerateTranscription = form.watch('generateTranscription');
 
   useEffect(() => {
     if (cls && isOpen) {
-      // Build mappings: one per program for multi-directional, else use stored mappings
       let mappings: FormValues['mappings'];
 
       if (cls.mappings && cls.mappings.length > 0) {
@@ -216,7 +340,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
           class: m.class || '',
         }));
       } else if (cls.programs.length > 1) {
-        // Multi-directional without saved mappings — build from programs array
         mappings = cls.programs.map((p) => ({
           type: 'k12',
           program: p,
@@ -251,9 +374,27 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
         startTime: cls.startTime || '',
         endTime: cls.endTime || '',
         mappings,
+        teacher1: cls.teacher1 || '',
+        teacher2: cls.teacher2 || '',
+        doubtSolvingTeacher: cls.doubtSolvingTeacher || '',
       });
     }
   }, [cls, isOpen, form]);
+  
+  useEffect(() => {
+    if (watchedDoubtSolve !== 'Teacher Inbox' && watchedDoubtSolve !== 'Both') {
+        form.setValue('doubtSolvingTeacher', '');
+    }
+    if (watchedDoubtSolve !== 'None' && form.getValues('generateTranscription')) {
+      form.setValue('generateTranscription', false);
+    }
+  }, [watchedDoubtSolve, form]);
+
+  useEffect(() => {
+    if (watchedGenerateTranscription && form.getValues('doubtSolve') !== 'None') {
+      form.setValue('doubtSolve', 'None');
+    }
+  }, [watchedGenerateTranscription, form]);
 
   const onSubmit = (values: FormValues) => {
     if (!cls) return;
@@ -266,6 +407,9 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
       programs: values.mappings.map((m) => m.program).filter(Boolean),
       course: values.mappings[0]?.course || cls.course,
       subject: values.mappings[0]?.subject || cls.subject,
+      teacher1: values.teacher1,
+      teacher2: values.teacher2,
+      doubtSolvingTeacher: values.doubtSolvingTeacher,
     });
     onClose();
   };
@@ -281,7 +425,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="p-8 space-y-8">
 
-            {/* ── Row 1: Name + Type ─────────────────────────────────────── */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
@@ -319,8 +462,43 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                   </FormItem>
                 )}
               />
+              
+              <div className="md:col-span-1">
+                <FormField
+                  control={form.control}
+                  name="teacher1"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                        <User className="h-3 w-3" /> Teacher 1
+                      </FormLabel>
+                      <FormControl>
+                        <TeacherCombobox value={field.value ?? ''} onChange={field.onChange} label="Teacher 1" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              
+              <div className="md:col-span-1">
+                <FormField
+                  control={form.control}
+                  name="teacher2"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                        <User className="h-3 w-3" /> Teacher 2
+                      </FormLabel>
+                      <FormControl>
+                        <TeacherCombobox value={field.value ?? ''} onChange={field.onChange} label="Teacher 2"/>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-              {/* ── Platform + conditional Joining URL ─────────────────── */}
               <FormField
                 control={form.control}
                 name="platform"
@@ -366,7 +544,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                 />
               )}
 
-              {/* ── Start date + time ──────────────────────────────────── */}
               <div className="flex flex-col gap-2">
                 <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">Start</FormLabel>
                 <div className="flex gap-2">
@@ -418,7 +595,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                 </div>
               </div>
 
-              {/* ── End date + time ────────────────────────────────────── */}
               <div className="flex flex-col gap-2">
                 <FormLabel className="text-xs font-black uppercase tracking-widest text-muted-foreground">End</FormLabel>
                 <div className="flex gap-2">
@@ -468,7 +644,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                 </div>
               </div>
 
-              {/* ── Description ────────────────────────────────────────── */}
               <div className="md:col-span-2">
                 <FormField
                   control={form.control}
@@ -489,7 +664,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                 />
               </div>
 
-              {/* ── URLs ───────────────────────────────────────────────── */}
               <FormField
                 control={form.control}
                 name="previewUrl"
@@ -525,9 +699,7 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
               />
             </div>
 
-            {/* ── Bottom: Radios + Mappings ──────────────────────────────── */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-              {/* Radios */}
               <div className="md:col-span-4 space-y-6 bg-muted/10 p-6 rounded-[2rem] border border-dashed">
                 <FormField
                   control={form.control}
@@ -573,6 +745,24 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                     </FormItem>
                   )}
                 />
+                
+                {(watchedDoubtSolve === 'Teacher Inbox' || watchedDoubtSolve === 'Both') && (
+                    <FormField
+                        control={form.control}
+                        name="doubtSolvingTeacher"
+                        render={({ field }) => (
+                            <FormItem className="animate-in fade-in zoom-in-95 duration-200">
+                                <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                                    <User className="h-3 w-3" /> Doubt Solving Teacher
+                                </FormLabel>
+                                <FormControl>
+                                    <DoubtTeacherCombobox value={field.value ?? ''} onChange={field.onChange} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                )}
 
                 <FormField
                   control={form.control}
@@ -657,7 +847,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                 />
               </div>
 
-              {/* Curriculum Mappings */}
               <div className="md:col-span-8 space-y-4">
                 <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                   Curriculum Mappings
@@ -675,7 +864,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                         </p>
                       )}
                       <div className="flex gap-2 items-center flex-wrap sm:flex-nowrap">
-                        {/* Type */}
                         <FormField
                           control={form.control}
                           name={`mappings.${index}.type`}
@@ -692,7 +880,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                           )}
                         />
 
-                        {/* Program — searchable combobox */}
                         <FormField
                           control={form.control}
                           name={`mappings.${index}.program`}
@@ -706,7 +893,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                           )}
                         />
 
-                        {/* Delete */}
                         <Button
                           type="button"
                           variant="ghost"
@@ -719,7 +905,6 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                         </Button>
                       </div>
 
-                      {/* Course + Subject + Class */}
                       <div className="flex gap-2 items-center flex-wrap sm:flex-nowrap pl-0">
                         <FormField
                           control={form.control}

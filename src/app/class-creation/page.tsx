@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { startOfToday, isToday, isBefore, parseISO, isValid } from 'date-fns';
 
+import ClientOnly from '@/components/ClientOnly';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -96,6 +97,14 @@ type FilterStatus = 'all' | 'upcoming' | 'past';
 // PAGE
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function ClassCreationPage() {
+  return (
+    <ClientOnly>
+      <ClassCreation />
+    </ClientOnly>
+  )
+}
+
+function ClassCreation() {
   const { classes, addClasses, updateClass, deleteClass, clearClasses } = useClassCreation();
   const { toast } = useToast();
 
@@ -818,7 +827,7 @@ function TodayClassCard({ cls, onDelete, onEdit }: { cls: ParsedClass; onDelete:
           {cls.teacher1 && (
             <div className="col-span-2 flex items-center gap-1.5 text-muted-foreground font-bold">
               <Users className="h-3 w-3 shrink-0" />
-              <span className="truncate">{[cls.teacher1, cls.teacher2].filter(Boolean).join(' · ')}</span>
+              <span className="truncate">{`T1: ${cls.teacher1}`}{cls.teacher2 && `, T2: ${cls.teacher2}`}</span>
             </div>
           )}
         </div>
@@ -926,7 +935,7 @@ function ClassCard({
         {(cls.teacher1 || cls.teacher2) && (
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-bold">
             <Users className="h-3 w-3 shrink-0" />
-            <span className="truncate">{[cls.teacher1, cls.teacher2, cls.teacher3].filter(Boolean).join(' · ')}</span>
+            <span className="truncate">{`T1: ${cls.teacher1}`}{cls.teacher2 && `, T2: ${cls.teacher2}`}</span>
           </div>
         )}
       </CardContent>
