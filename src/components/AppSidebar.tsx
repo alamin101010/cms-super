@@ -101,8 +101,7 @@ export default function AppSidebar() {
             <BookOpen className="h-4 w-4" />
           </div>
           <div className="flex flex-col gap-0.5 overflow-hidden group-data-[collapsible=icon]:hidden">
-            <span className="font-bold text-sm leading-none">CMS360</span>
-            <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">Architectures</span>
+            <span className="font-bold text-sm leading-none">Super CMS</span>
           </div>
         </div>
       </SidebarHeader>

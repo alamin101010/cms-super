@@ -746,6 +746,30 @@ export function EditClassDialog({ cls, isOpen, onClose, onUpdate }: EditClassDia
                   )}
                 />
                 
+                {(watchedDoubtSolve === 'TenTen' || watchedDoubtSolve === 'Both') && (
+                    <div className="relative mt-4 animate-in fade-in zoom-in-95 duration-300">
+                        <div className="absolute -inset-2 bg-gradient-to-tr from-purple-600 via-red-500 to-blue-500 rounded-[2rem] blur-xl opacity-60"></div>
+                        <div className="relative p-6 rounded-[2rem] text-center shadow-2xl bg-gradient-to-br from-[#8e2de2] via-[#d81b60] to-[#2196f3] text-white overflow-hidden">
+                            <div className="absolute inset-0 bg-black/20"></div>
+                            <div className="relative">
+                                <h3 className="text-4xl font-black tracking-tighter drop-shadow-lg">
+                                    <span className="text-white/80 font-light">Super</span>
+                                    <span className="font-extrabold text-white">Solve</span>
+                                </h3>
+                                <p className="mt-3 text-2xl font-bold tracking-wide">
+                                    ২৪ ঘণ্টা ডাউট সলভের জন্য
+                                </p>
+                                <p className="text-xl font-semibold mt-1">
+                                    তোমার স্টাডি পার্টনার
+                                </p>
+                                <p className="text-4xl font-bold mt-3 tracking-wider">
+                                    TenTen
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {(watchedDoubtSolve === 'Teacher Inbox' || watchedDoubtSolve === 'Both') && (
                     <FormField
                         control={form.control}
